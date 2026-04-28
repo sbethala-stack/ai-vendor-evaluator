@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Vendor Evaluator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .container {
+            background: white;
+            border-radius: 16px;
+            padding: 2.5rem;
+            width: 100%;
+            max-width: 600px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            color: #1a1a2e;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 0.95rem;
+        }
+
+        .badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #4a4a8a, #1a1a2e);
+            color: white;
+            padding: 0.3rem 0.9rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            margin-bottom: 1rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .form-group {
+            margin-bottom: 1.4rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 0.4rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            color: #333;
+            transition: border-color 0.2s;
+            font-family: inherit;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #4a4a8a;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        button {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, #4a4a8a, #1a1a2e);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.1s;
+            margin-top: 0.5rem;
+        }
+
+        button:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 1rem;
+            color: #4a4a8a;
+            font-size: 0.9rem;
+        }
+
+        .spinner {
+            border: 3px solid #f0f0f0;
+            border-top: 3px solid #4a4a8a;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            animation: spin 0.8s linear infinite;
+            margin: 0.5rem auto;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .footer-note {
+            text-align: center;
+            margin-top: 1.5rem;
+            font-size: 0.78rem;
+            color: #aaa;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <span class="badge">Swiss & EU Enterprise</span>
+            <h1>AI Vendor Evaluator</h1>
+            <p>Generate a scored consultant-grade evaluation report for any AI vendor</p>
+        </div>
+
+        <form action="/evaluate" method="POST" id="evalForm">
+            <div class="form-group">
+                <label>AI Vendor Name</label>
+                <input type="text" name="vendor_name" placeholder="e.g. Microsoft Copilot, Google Gemini, Mistral AI" required>
+            </div>
+
+            <div class="form-group">
+                <label>Industry</label>
+                <select name="industry" required>
+                    <option value="" disabled selected>Select your industry</option>
+                    <option>Banking & Finance</option>
+                    <option>Healthcare & Pharma</option>
+                    <option>International Organizations</option>
+                    <option>Legal & Compliance</option>
+                    <option>Manufacturing</option>
+                    <option>Technology</option>
+                    <option>Public Sector</option>
+                    <option>Other</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Company Size</label>
+                <select name="company_size" required>
+                    <option value="" disabled selected>Select company size</option>
+                    <option>Startup (1–50)</option>
+                    <option>SME (51–500)</option>
+                    <option>Enterprise (501–5000)</option>
+                    <option>Large Enterprise (5000+)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Company Profile</label>
+                <textarea name="company_profile" placeholder="e.g. Swiss private bank with strict data residency requirements, currently using on-premise infrastructure, looking to adopt AI for document processing and client reporting..." required></textarea>
+            </div>
+
+            <button type="submit" onclick="showLoading()">
+                Generate Evaluation Report →
+            </button>
+        </form>
+
+        <div class="loading" id="loadingDiv">
+            <div class="spinner"></div>
+            Analyzing vendor... generating your PDF report
+        </div>
+
+        <p class="footer-note">Powered by Llama 3.3 · Built for Swiss & European enterprise contexts</p>
+    </div>
+
+    <script>
+        function showLoading() {
+            setTimeout(() => {
+                document.getElementById('loadingDiv').style.display = 'block';
+            }, 100);
+        }
+    </script>
+</body>
+</html>
